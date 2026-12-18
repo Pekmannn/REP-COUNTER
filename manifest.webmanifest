@@ -1,0 +1,11 @@
+{
+  "name": "REP TRACKER",
+  "short_name": "REP TRACKER",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c100d",
+  "theme_color": "#101510",
+  "lang": "he",
+  "dir": "rtl",
+  "icons": []
+}

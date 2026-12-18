@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101510">
+  <title>REP TRACKER</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    :root{--bg:#0c100d;--panel:#171e19;--panel2:#202a23;--line:#2c3a30;--green:#9be564;--muted:#a4b1a7;--white:#f4f7f4;--red:#ff7777}
+    *{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));}
+    .wrap{max-width:620px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 14px}
+    .brand{font-weight:900;letter-spacing:1.5px;font-size:19px}.brand span{color:var(--green)} .tag{font-size:11px;color:var(--green);border:1px solid #48613c;padding:5px 9px;border-radius:30px}
+    h1{font-size:27px;margin:8px 0 4px} .sub{color:var(--muted);font-size:13px;margin-bottom:18px}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:15px 0}
+    button,.tab{border:0;border-radius:12px;padding:12px 10px;font-size:14px;font-weight:700;cursor:pointer}
+    .tab{background:var(--panel);color:var(--muted)} .tab.active{background:var(--green);color:#142010}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+    .card h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)} label{display:block;color:var(--muted);font-size:12px;margin:10px 0 6px}
+    input,select{width:100%;background:#0e140f;color:var(--white);border:1px solid var(--line);border-radius:11px;padding:13px;font-size:16px;outline:none}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{background:var(--green);color:#172312;width:100%;margin-top:12px}.btn.secondary{background:var(--panel2);color:var(--white);border:1px solid var(--line)}.btn.danger{background:#3a2020;color:#ffc2c2}
+    .counter{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}.count{font-size:48px;font-weight:900;color:var(--green);min-width:75px;text-align:center}
+    .circle{width:48px;height:48px;border-radius:50%;background:var(--panel2);color:var(--white);font-size:25px}
+    .small{font-size:12px;color:var(--muted)} .statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+    .stat{background:var(--panel2);padding:13px;border-radius:13px}.stat strong{display:block;font-size:25px;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+    .setrow,.historyrow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);gap:10px}.setrow:last-child,.historyrow:last-child{border:0}
+    .pill{background:#263426;color:var(--green);border-radius:30px;padding:5px 9px;font-size:12px;white-space:nowrap}
+    .hidden{display:none!important}.sectiontitle{display:flex;justify-content:space-between;align-items:center}
+    .barwrap{display:flex;align-items:end;gap:7px;height:145px;padding:12px 0 4px;border-bottom:1px solid var(--line)}
+    .barcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px;min-width:0}
+    .bar{width:100%;max-width:35px;background:linear-gradient(180deg,var(--green),#4b8c36);border-radius:7px 7px 2px 2px;min-height:3px}
+    .barlabel{font-size:10px;color:var(--muted);white-space:nowrap}
+    .empty{text-align:center;padding:25px 8px;color:var(--muted);font-size:13px}
+    .footer{text-align:center;color:#738077;font-size:11px;margin:24px 0 8px}
+    .notice{background:#1d2a1d;border:1px solid #3b5934;padding:11px;border-radius:12px;font-size:12px;color:#c8e7bd;line-height:1.5}
+    @media(min-width:560px){body{padding-top:20px}.row.three{grid-template-columns:repeat(3,1fr)}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><div class="brand">REP <span>TRACKER</span></div><div class="tag">YOUR TRAINING LOG</div></header>
+  <main>
+    <section id="home">
+      <h1>האימון שלך. ההתקדמות שלך.</h1><div class="sub" id="today"></div>
+      <div class="statgrid">
+        <div class="stat"><strong id="workoutCount">0</strong><span>אימונים שנשמרו</span></div>
+        <div class="stat"><strong id="totalSets">0</strong><span>סטים שהושלמו</span></div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="train">אימון חדש</button>
+        <button class="tab" data-tab="progress">התקדמות</button>
+        <button class="tab" data-tab="history">היסטוריה</button>
+      </div>
+    </section>
+
+    <section id="train">
+      <div class="card">
+        <h2>רישום סט</h2>
+        <label for="exercise">תרגיל</label>
+        <input id="exercise" list="exerciseList" placeholder="לדוגמה: מתח">
+        <datalist id="exerciseList">
+          <option value="מתח"><option value="מקבילים"><option value="שכיבות סמיכה"><option value="סקוואט"><option value="לחיצת חזה"><option value="חתירה"><option value="לחיצת כתפיים"><option value="כפיפת מרפקים"><option value="פשיטת מרפקים"><option value="כפיפת ברכיים">
+        </datalist>
+        <div class="row">
+          <div><label for="weight">משקל (ק״ג)</label><input id="weight" type="number" inputmode="decimal" min="0" step="0.5" value="0"></div>
+          <div><label for="repsInput">חזרות</label><input id="repsInput" type="number" inputmode="numeric" min="1" step="1" value="1"></div>
+        </div>
+        <div class="counter">
+          <button class="circle" id="minus" aria-label="הפחת חזרה">−</button>
+          <div><div class="count" id="repDisplay">1</div><div class="small">חזרות בסט</div></div>
+          <button class="circle" id="plus" aria-label="הוסף חזרה">+</button>
+        </div>
+        <button class="btn" id="addSet">הוסף סט לאימון</button>
+        <div class="small" style="margin-top:9px">הסט נשמר בטיוטת האימון במכשיר. בסיום, שמור את האימון ליומן.</div>
+      </div>
+      <div class="card">
+        <div class="sectiontitle"><h2>האימון הנוכחי</h2><span class="pill" id="draftCount">0 סטים</span></div>
+        <div id="draftList" class="empty">עדיין לא הוספת סטים.</div>
+        <button class="btn" id="finishWorkout" disabled>סיום ושמירת האימון</button>
+        <button class="btn secondary" id="clearDraft">נקה אימון נוכחי</button>
+      </div>
+    </section>
+
+    <section id="progress" class="hidden">
+      <div class="card">
+        <h2>התקדמות לפי תרגיל</h2>
+        <label for="progressExercise">בחר תרגיל</label><select id="progressExercise"><option value="">אין עדיין נתונים</option></select>
+        <div id="progressSummary" class="empty">שמור אימונים כדי לראות התקדמות.</div>
+        <div id="chart" class="barwrap hidden"></div>
+        <div id="chartCaption" class="small"></div>
+      </div>
+      <div class="card"><h2>שיאים אישיים</h2><div id="records" class="empty">השיאים יופיעו אחרי שמירת אימונים.</div></div>
+    </section>
+
+    <section id="history" class="hidden">
+      <div class="card">
+        <div class="sectiontitle"><h2>יומן אימונים</h2><span class="pill" id="historyCount">0 אימונים</span></div>
+        <div id="historyList" class="empty">עדיין אין אימונים שמורים.</div>
+      </div>
+      <div class="card">
+        <h2>גיבוי הנתונים</h2>
+        <div class="notice">המידע נשמר באחסון המקומי של הדפדפן במכשיר. מומלץ לייצא גיבוי מדי פעם, במיוחד לפני החלפת מכשיר או ניקוי נתוני Safari.</div>
+        <button class="btn secondary" id="exportData">ייצוא גיבוי לקובץ</button>
+        <label for="importFile">שחזור מקובץ גיבוי</label><input id="importFile" type="file" accept="application/json">
+      </div>
+    </section>
+  </main>
+  <div class="footer">REP TRACKER · נתונים נשמרים מקומית במכשיר שלך</div>
+</div>
+<script>
+const KEY='repTrackerDataV1', DRAFT='repTrackerDraftV1';
+let workouts=load(KEY,[]), draft=load(DRAFT,[]);
+const $=id=>document.getElementById(id);
+function load(k,fallback){try{return JSON.parse(localStorage.getItem(k))??fallback}catch(e){return fallback}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(workouts));localStorage.setItem(DRAFT,JSON.stringify(draft));renderAll()}
+function todayString(){return new Intl.DateTimeFormat('he-IL',{dateStyle:'full'}).format(new Date())}
+$('today').textContent=todayString();
+function fmt(date){return new Intl.DateTimeFormat('he-IL',{dateStyle:'medium',timeStyle:'short'}).format(new Date(date))}
+function setRep(v){v=Math.max(1,Math.floor(Number(v)||1));$('repsInput').value=v;$('repDisplay').textContent=v}
+$('repsInput').addEventListener('input',()=>setRep($('repsInput').value));
+$('plus').onclick=()=>setRep(Number($('repsInput').value)+1);
+$('minus').onclick=()=>setRep(Number($('repsInput').value)-1);
+$('addSet').onclick=()=>{
+ const name=$('exercise').value.trim();if(!name){$('exercise').focus();return}
+ const reps=Math.max(1,Math.floor(Number($('repsInput').value)||1));
+ const weight=Math.max(0,Number($('weight').value)||0);
+ draft.push({exercise:name,reps,weight,at:new Date().toISOString()});
+ $('repsInput').value=1;setRep(1);persist();
+};
+$('finishWorkout').onclick=()=>{
+ if(!draft.length)return;
+ workouts.unshift({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),date:new Date().toISOString(),sets:[...draft]});
+ draft=[];persist();showTab('history');
+};
+$('clearDraft').onclick=()=>{if(confirm('למחוק את הסטים באימון הנוכחי?')){draft=[];persist()}};
+function renderDraft(){
+ $('draftCount').textContent=draft.length+' סטים';
+ $('finishWorkout').disabled=!draft.length;
+ if(!draft.length){$('draftList').className='empty';$('draftList').textContent='עדיין לא הוספת סטים.';return}
+ $('draftList').className='';
+ $('draftList').innerHTML=draft.map((s,i)=>`<div class="setrow"><div><b>${esc(s.exercise)}</b><div class="small">סט ${i+1} · ${s.weight} ק״ג</div></div><span class="pill">${s.reps} חזרות</span><button class="circle" style="width:34px;height:34px;font-size:17px" data-remove="${i}" aria-label="מחק סט">×</button></div>`).join('');
+ $('draftList').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{draft.splice(Number(b.dataset.remove),1);persist()});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function allSets(){return workouts.flatMap(w=>w.sets.map(s=>({...s,date:w.date,workoutId:w.id})))}
+function renderHome(){
+ $('workoutCount').textContent=workouts.length;
+ $('totalSets').textContent=workouts.reduce((n,w)=>n+w.sets.length,0);
+ $('historyCount').textContent=workouts.length+' אימונים';
+}
+function renderHistory(){
+ if(!workouts.length){$('historyList').className='empty';$('historyList').textContent='עדיין אין אימונים שמורים.';return}
+ $('historyList').className='';
+ $('historyList').innerHTML=workouts.map(w=>{
+ const total=w.sets.reduce((n,s)=>n+s.reps,0);
+ const names=[...new Set(w.sets.map(s=>s.exercise))].join(' · ');
+ return `<div class="historyrow"><div><b>${fmt(w.date)}</b><div class="small">${esc(names)}</div><div class="small">${w.sets.length} סטים · ${total} חזרות</div></div><button class="tab" data-view="${w.id}">פרטים</button></div><div id="detail-${w.id}" class="hidden small" style="padding:4px 0 12px">${w.sets.map((s,i)=>`סט ${i+1}: ${esc(s.exercise)} — ${s.reps} חזרות, ${s.weight} ק״ג`).join('<br>')}<br><button class="btn danger" data-delete="${w.id}">מחק אימון</button></div>`
+ }).join('');
+ $('historyList').querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{$('detail-'+b.dataset.view).classList.toggle('hidden')});
+ $('historyList').querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{if(confirm('למחוק את האימון הזה?')){workouts=workouts.filter(w=>w.id!==b.dataset.delete);persist()}});
+}
+function renderProgress(){
+ const names=[...new Set(allSets().map(s=>s.exercise))].sort((a,b)=>a.localeCompare(b,'he'));
+ const sel=$('progressExercise'), old=sel.value;
+ sel.innerHTML=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(''):'<option value="">אין עדיין נתונים</option>';
+ if(names.includes(old))sel.value=old;
+ if(!names.length){$('progressSummary').textContent='שמור אימונים כדי לראות התקדמות.';$('chart').classList.add('hidden');$('records').textContent='השיאים יופיעו אחרי שמירת אימונים.';return}
+ const renderOne=()=>{
+  const name=sel.value, entries=allSets().filter(s=>s.exercise===name).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  if(!entries.length)return;
+  const bestReps=Math.max(...entries.map(s=>s.reps)), bestWeight=Math.max(...entries.map(s=>s.weight));
+  $('progressSummary').innerHTML=`<div class="statgrid"><div class="stat"><strong>${bestReps}</strong><span>שיא חזרות בסט</span></div><div class="stat"><strong>${bestWeight}</strong><span>משקל מרבי בק״ג</span></div></div><p class="small">נרשמו ${entries.length} סטים לאורך ${new Set(entries.map(s=>s.workoutId)).size} אימונים.</p>`;
+  const byWorkout={};entries.forEach(e=>{byWorkout[e.workoutId]??={date:e.date,reps:0};byWorkout[e.workoutId].reps=Math.max(byWorkout[e.workoutId].reps,e.reps)});
+  const vals=Object.values(byWorkout).slice(-8), max=Math.max(...vals.map(v=>v.reps),1);
+  $('chart').classList.remove('hidden');$('chart').innerHTML=vals.map(v=>`<div class="barcol"><div class="bar" style="height:${Math.max(4,v.reps/max*100)}%"></div><div class="barlabel">${new Date(v.date).toLocaleDateString('he-IL',{day:'2-digit',month:'2-digit'})}</div></div>`).join('');
+  $('chartCaption').textContent='החזרות המרביות בסט בכל אימון (עד 8 אימונים אחרונים).';
+  const records=names.map(n=>{const es=allSets().filter(s=>s.exercise===n);return {n,r:Math.max(...es.map(s=>s.reps)),w:Math.max(...es.map(s=>s.weight))}}).sort((a,b)=>b.r-a.r);
+  $('records').innerHTML=records.map(x=>`<div class="setrow"><b>${esc(x.n)}</b><span class="pill">${x.r} חזרות · ${x.w} ק״ג</span></div>`).join('');
+ };
+ sel.onchange=renderOne;renderOne();
+}
+function renderAll(){renderDraft();renderHome();renderHistory();renderProgress()}
+function showTab(tab){
+ ['train','progress','history'].forEach(t=>$(t).classList.toggle('hidden',t!==tab));
+ document.querySelectorAll('.tab[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+}
+document.querySelectorAll('.tab[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('exportData').onclick=()=>{
+ const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),workouts,draft},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rep-tracker-backup.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('importFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const data=JSON.parse(await f.text());if(!Array.isArray(data.workouts))throw Error('bad');if(confirm('ייבוא הגיבוי יחליף את הנתונים הנוכחיים. להמשיך?')){workouts=data.workouts;draft=Array.isArray(data.draft)?data.draft:[];persist();alert('הגיבוי שוחזר בהצלחה')}}catch(err){alert('לא הצלחתי לקרוא את קובץ הגיבוי.')}
+ e.target.value='';
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+renderAll();
+</script>
+</body>
+</html>
