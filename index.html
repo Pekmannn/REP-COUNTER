@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050706" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="REP TRACKER" />
+  <title>REP TRACKER 2.0</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23050706'/%3E%3Cpath d='M36 96h120' stroke='%2300ff88' stroke-width='10' stroke-linecap='round'/%3E%3Crect x='46' y='62' width='16' height='68' rx='6' fill='%2300ff88'/%3E%3Crect x='130' y='62' width='16' height='68' rx='6' fill='%2300ff88'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-main: #050706;
+      --bg-card: #0c120e;
+      --bg-elevated: #131c16;
+      --bg-input: #090e0b;
+      --border: #1e2d23;
+      --border-glow: rgba(0, 255, 136, 0.35);
+      --neon: #00ff88;
+      --neon-dim: rgba(0, 255, 136, 0.14);
+      --neon-strong: #00e077;
+      --text-main: #f0f7f3;
+      --text-muted: #8aa395;
+      --up: #00ff88;
+      --down: #ff4d6d;
+      --same: #ffd166;
+      --radius: 18px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: calc(92px + var(--safe-bottom));
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(5, 7, 6, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(14px + var(--safe-top)) 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--neon-dim);
+      border: 1px solid var(--border-glow);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 16px rgba(0, 255, 136, 0.22);
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .brand h1 span {
+      color: var(--neon);
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.45);
+    }
+
+    .header-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px 24px;
+    }
+
+    .view {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Section Header */
+    .section-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .session-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .session-meta label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .session-meta input[type="date"] {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+      color-scheme: dark;
+      flex: 1;
+    }
+
+    /* Quick Action Bar */
+    .quick-bar {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    /* Exercise Cards */
+    .exercise-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 14px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .exercise-card.expanded {
+      border-color: var(--border-glow);
+      box-shadow: 0 0 22px rgba(0, 255, 136, 0.08);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .svg-box {
+      width: 92px;
+      height: 76px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: #070b08;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .exercise-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .exercise-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .prev-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      font-size: 0.74rem;
+      color: var(--neon);
+      background: var(--neon-dim);
+      border: 1px solid rgba(0, 255, 136, 0.22);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .status-pill.done {
+      color: var(--neon);
+      border-color: rgba(0, 255, 136, 0.4);
+      background: rgba(0, 255, 136, 0.12);
+    }
+
+    .chevron {
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      transition: transform 0.22s ease;
+    }
+
+    .exercise-card.expanded .chevron {
+      transform: rotate(180deg);
+      color: var(--neon);
+    }
+
+    /* Card Body */
+    .card-body {
+      display: none;
+      padding: 0 12px 14px;
+      border-top: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(19, 28, 22, 0.45) 0%, rgba(12, 18, 14, 0) 100%);
+    }
+
+    .exercise-card.expanded .card-body {
+      display: block;
+    }
+
+    .sets-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0 10px;
+      gap: 10px;
+    }
+
+    .sets-controls span {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .stepper button {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: var(--bg-elevated);
+      color: var(--neon);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stepper button:active {
+      transform: scale(0.94);
+    }
+
+    .stepper strong {
+      min-width: 22px;
+      text-align: center;
+      font-size: 0.95rem;
+    }
+
+    /* Sets Table */
+    .set-headers {
+      display: grid;
+      grid-template-columns: 36px 1fr 1fr;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      padding: 0 2px;
+      text-align: center;
+    }
+
+    .set-headers.carry {
+      grid-template-columns: 36px 1fr 1fr 1fr;
+    }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 36px 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+
+    .set-row.carry {
+      grid-template-columns: 36px 1fr 1fr 1fr;
+    }
+
+    .set-num {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--neon);
+    }
+
+    .input-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .input-line {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .input-line input {
+      width: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 8px 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+
+    .input-line input:focus {
+      border-color: var(--neon);
+      box-shadow: 0 0 0 2px rgba(0, 255, 136, 0.16);
+    }
+
+    .delta-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-align: center;
+      min-height: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .delta-up { color: var(--up); }
+    .delta-down { color: var(--down); }
+    .delta-same { color: var(--same); }
+    .delta-none { color: var(--text-muted); opacity: 0.6; }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--neon);
+      color: #03150b;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.35);
+      width: 100%;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-danger {
+      background: rgba(255, 77, 109, 0.14);
+      color: var(--down);
+      border: 1px solid rgba(255, 77, 109, 0.35);
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      border-radius: 10px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--neon);
+      margin-top: 4px;
+      text-shadow: 0 0 12px rgba(0, 255, 136, 0.28);
+    }
+
+    /* Panel */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .panel h3 {
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    select.ex-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .chart-box {
+      width: 100%;
+      height: 190px;
+      background: #070b08;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .pr-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .pr-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .pr-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--neon);
+      margin-top: 3px;
+    }
+
+    .pr-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* History list */
+    .history-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .history-date {
+      font-weight: 800;
+      color: var(--neon);
+      font-size: 0.92rem;
+    }
+
+    .history-ex {
+      font-size: 0.82rem;
+      padding: 5px 0;
+      border-top: 1px dashed rgba(30, 45, 35, 0.9);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Settings */
+    .settings-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-note {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(5, 7, 6, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 8px 12px calc(8px + var(--safe-bottom));
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 16px;
+      border-radius: 12px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .nav-btn.active {
+      color: var(--neon);
+      background: var(--neon-dim);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(82px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0d1f15;
+      border: 1px solid var(--neon);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 0 22px rgba(0, 255, 136, 0.3);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s;
+      z-index: 90;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path d="M3 12h18" stroke="#00ff88" stroke-width="2.4" stroke-linecap="round"/>
+          <rect x="5" y="7" width="3" height="10" rx="1" fill="#00ff88"/>
+          <rect x="16" y="7" width="3" height="10" rx="1" fill="#00ff88"/>
+          <rect x="2" y="9" width="2" height="6" rx="0.8" fill="#f0f7f3"/>
+          <rect x="20" y="9" width="2" height="6" rx="0.8" fill="#f0f7f3"/>
+        </svg>
+      </div>
+      <h1>REP <span>TRACKER</span> 2.0</h1>
+    </div>
+    <div class="header-date" id="todayLabel"></div>
+  </header>
+
+  <main class="container">
+
+    <!-- WORKOUT VIEW -->
+    <section id="view-workout" class="view active">
+      <div class="session-meta">
+        <label for="workoutDate">תאריך אימון:</label>
+        <input type="date" id="workoutDate" />
+      </div>
+
+      <div class="quick-bar">
+        <button class="btn btn-secondary btn-sm" style="flex:1" id="btnExpandAll">פתח הכל</button>
+        <button class="btn btn-secondary btn-sm" style="flex:1" id="btnCollapseAll">סגור הכל</button>
+        <button class="btn btn-secondary btn-sm" style="flex:1" id="btnCopyLast">שחזר מאימון קודם</button>
+      </div>
+
+      <div id="exercisesContainer"></div>
+
+      <div style="margin-top: 16px;">
+        <button class="btn btn-primary" id="btnSaveWorkout">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          שמור אימון
+        </button>
+      </div>
+    </section>
+
+    <!-- PROGRESS VIEW -->
+    <section id="view-progress" class="view">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">סה״כ אימונים</div>
+          <div class="stat-value" id="statWorkouts">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">סה״כ סטים</div>
+          <div class="stat-value" id="statSets">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">נפח כולל (ק״ג)</div>
+          <div class="stat-value" id="statVolume">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">מגמת שיפור אחרונה</div>
+          <div class="stat-value" id="statTrend">—</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>
+          <span>גרף התקדמות לפי תרגיל</span>
+          <span id="chartMetricLabel" style="font-size:0.75rem;color:var(--neon)">משקל מקסימלי</span>
+        </h3>
+        <select id="progressExerciseSelect" class="ex-select"></select>
+        <div class="chart-box" id="chartContainer"></div>
+      </div>
+
+      <div class="panel">
+        <h3>שיאים אישיים (PR)</h3>
+        <div class="pr-grid" id="prGrid"></div>
+      </div>
+
+      <div class="panel">
+        <h3>השוואת אימון אחרון מול קודם</h3>
+        <div id="comparisonSummary"></div>
+      </div>
+
+      <div class="panel">
+        <h3>היסטוריית אימונים</h3>
+        <div id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS / BACKUP VIEW -->
+    <section id="view-settings" class="view">
+      <div class="panel">
+        <h3>גיבוי ושחזור נתונים (JSON)</h3>
+        <p class="info-note" style="margin-bottom:14px;">
+          כל הנתונים שלך נשמרים אוטומטית ומקומית בדפדפן (LocalStorage) — ללא שרת, ללא ענן וללא הרשמה. מומלץ לייצא גיבוי JSON מדי פעם כדי לשמור את ההיסטוריה שלך בטוחה.
+        </p>
+        <div class="settings-actions">
+          <button class="btn btn-primary" id="btnExportJson">ייצוא גיבוי JSON</button>
+          <button class="btn btn-secondary" id="btnImportJsonTrigger">ייבוא גיבוי JSON</button>
+          <input type="file" id="importFileInput" accept="application/json,.json" style="display:none" />
+          <button class="btn btn-danger" id="btnClearData">מחיקת כל הנתונים</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>התקנה באייפון (PWA)</h3>
+        <p class="info-note">
+          1. פתח את האתר ב-<strong>Safari</strong> באייפון.<br />
+          2. לחץ על כפתור <strong>שתף (Share)</strong> בתחתית המסך.<br />
+          3. בחר <strong>הוסף למסך הבית (Add to Home Screen)</strong>.<br />
+          4. האפליקציה תעבוד במסך מלא וגם ללא חיבור לאינטרנט.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="view-workout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5h11M6.5 17.5h11M4 12h16M7 4v16M17 4v16"/></svg>
+      אימון
+    </button>
+    <button class="nav-btn" data-target="view-progress">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      התקדמות
+    </button>
+    <button class="nav-btn" data-target="view-settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      גיבוי
+    </button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'rep_tracker_2_workouts_v1';
+      const DRAFT_KEY = 'rep_tracker_2_draft_v1';
+
+      // Unique SVG illustrations featuring a fair-skinned redhead (ginger/orange hair) athlete on a dark background
+      const EXERCISES = [
+        {
+          id: 'squat',
+          name: 'Squat',
+          subtitle: 'סקוואט',
+          type: 'reps',
+          svg: `<svg viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="96" fill="#070b08"/>
+            <line x1="12" y1="84" x2="108" y2="84" stroke="#1e2d23" stroke-width="2"/>
+            <!-- Barbell -->
+            <line x1="18" y1="30" x2="102" y2="30" stroke="#00ff88" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="16" y="18" width="7" height="24" rx="2" fill="#00ff88"/>
+            <rect x="97" y="18" width="7" height="24" rx="2" fill="#00ff88"/>
+            <!-- Legs (squat stance) -->
+            <path d="M52 56 L40 68 L42 82" stroke="#223127" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M68 56 L80 68 L78 82" stroke="#223127" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- Shoes -->
+            <ellipse cx="42" cy="83" rx="6" ry="2.5" fill="#00ff88"/>
+            <ellipse cx="78" cy="83" rx="6" ry="2.5" fill="#00ff88"/>
+            <!-- Torso -->
+            <path d="M47 33 Q60 30 73 33 L69 57 L51 57 Z" fill="#18241d" stroke="#00ff88" stroke-width="1"/>
+            <!-- Arms holding bar -->
+            <path d="M48 35 L36 39 L34 31" stroke="#f5cfb4" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M72 35 L84 39 L86 31" stroke="#f5cfb4" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- Head (fair skin + ginger/orange hair) -->
+            <circle cx="60" cy="21" r="8.5" fill="#f5cfb4"/>
+            <path d="M51 20 Q53 10 61 11 Q69 12 69 20 Q65 15 60 15 Q55 15 51 20 Z" fill="#e86a17"/>
+            <path d="M52 17 Q56 12 63 13" stroke="#ff8c3a" stroke-width="1.5" fill="none"/>
+          </svg>`
+        },
+        {
+          id: 'bench',
+          name: 'Bench Press',
+          subtitle: 'לחיצת חזה',
+          type: 'reps',
+          svg: `<svg viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="96" fill="#070b08"/>
+            <line x1="10" y1="84" x2="110" y2="84" stroke="#1e2d23" stroke-width="2"/>
+            <!-- Bench -->
+            <rect x="24" y="60" width="66" height="7" rx="3" fill="#223127" stroke="#00ff88" stroke-width="1"/>
+            <line x1="36" y1="67" x2="36" y2="84" stroke="#223127" stroke-width="5"/>
+            <line x1="78" y1="67" x2="78" y2="84" stroke="#223127" stroke-width="5"/>
+            <!-- Feet -->
+            <path d="M84 60 L96 66 L98 82" stroke="#223127" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <ellipse cx="99" cy="83" rx="5.5" ry="2.5" fill="#00ff88"/>
+            <!-- Athlete lying on bench -->
+            <rect x="40" y="51" width="44" height="10" rx="5" fill="#18241d" stroke="#00ff88" stroke-width="1"/>
+            <!-- Head (fair skin + ginger hair) -->
+            <circle cx="31" cy="52" r="7.5" fill="#f5cfb4"/>
+            <path d="M23 52 Q24 43 32 44 Q37 45 36 49 Q31 46 26 51 Z" fill="#e86a17"/>
+            <!-- Arms pressing up -->
+            <path d="M52 52 L54 27" stroke="#f5cfb4" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M62 52 L60 27" stroke="#f5cfb4" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Barbell overhead -->
+            <line x1="30" y1="26" x2="84" y2="26" stroke="#00ff88" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="28" y="14" width="6.5" height="24" rx="2" fill="#00ff88"/>
+            <rect x="79.5" y="14" width="6.5" height="24" rx="2" fill="#00ff88"/>
+          </svg>`
+        },
+        {
+          id: 'rows',
+          name: 'Rows',
+          subtitle: 'חתירה במוט',
+          type: 'reps',
+          svg: `<svg viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="96" fill="#070b08"/>
+            <line x1="12" y1="84" x2="108" y2="84" stroke="#1e2d23" stroke-width="2"/>
+            <!-- Legs bent -->
+            <path d="M48 56 L42 70 L44 82" stroke="#223127" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <ellipse cx="45" cy="83" rx="6" ry="2.5" fill="#00ff88"/>
+            <!-- Torso hinged forward -->
+            <path d="M44 52 L74 38 L78 46 L48 60 Z" fill="#18241d" stroke="#00ff88" stroke-width="1"/>
+            <!-- Head (fair skin + ginger hair) -->
+            <circle cx="83" cy="36" r="7.5" fill="#f5cfb4"/>
+            <path d="M77 32 Q82 26 90 31 Q92 35 88 37 Q84 31 78 34 Z" fill="#e86a17"/>
+            <!-- Arm pulling barbell up -->
+            <path d="M68 44 L61 55 L68 65" stroke="#f5cfb4" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <!-- Barbell -->
+            <line x1="56" y1="65" x2="86" y2="65" stroke="#00ff88" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="71" cy="65" r="11" fill="#0c120e" stroke="#00ff88" stroke-width="3"/>
+            <circle cx="71" cy="65" r="3" fill="#00ff88"/>
+          </svg>`
+        },
+        {
+          id: 'deadlift',
+          name: 'Deadlift',
+          subtitle: 'דדליפט',
+          type: 'reps',
+          svg: `<svg viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="96" fill="#070b08"/>
+            <line x1="12" y1="84" x2="108" y2="84" stroke="#1e2d23" stroke-width="2"/>
+            <!-- Legs -->
+            <path d="M51 50 L48 67 L48 82" stroke="#223127" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M69 50 L72 67 L72 82" stroke="#223127" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <ellipse cx="48" cy="83" rx="6" ry="2.5" fill="#00ff88"/>
+            <ellipse cx="72" cy="83" rx="6" ry="2.5" fill="#00ff88"/>
+            <!-- Torso -->
+            <path d="M47 29 L73 29 L70 52 L50 52 Z" fill="#18241d" stroke="#00ff88" stroke-width="1"/>
+            <!-- Arms straight down -->
+            <path d="M46 31 L42 64" stroke="#f5cfb4" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M74 31 L78 64" stroke="#f5cfb4" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Barbell low -->
+            <line x1="20" y1="65" x2="100" y2="65" stroke="#00ff88" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="18" y="49" width="8" height="32" rx="2.5" fill="#00ff88"/>
+            <rect x="94" y="49" width="8" height="32" rx="2.5" fill="#00ff88"/>
+            <!-- Head (fair skin + ginger hair) -->
+            <circle cx="60" cy="19" r="8.5" fill="#f5cfb4"/>
+            <path d="M51 18 Q53 8 62 9 Q70 10 69 18 Q64 13 59 13 Q54 14 51 18 Z" fill="#e86a17"/>
+          </svg>`
+        },
+        {
+          id: 'ohp',
+          name: 'Overhead Press',
+          subtitle: 'לחיצת כתפיים',
+          type: 'reps',
+          svg: `<svg viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="96" fill="#070b08"/>
+            <line x1="12" y1="84" x2="108" y2="84" stroke="#1e2d23" stroke-width="2"/>
+            <!-- Legs straight -->
+            <path d="M54 54 L52 82" stroke="#223127" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M66 54 L68 82" stroke="#223127" stroke-width="7.5" stroke-linecap="round"/>
+            <ellipse cx="52" cy="83" rx="5.5" ry="2.5" fill="#00ff88"/>
+            <ellipse cx="68" cy="83" rx="5.5" ry="2.5" fill="#00ff88"/>
+            <!-- Torso -->
+            <path d="M48 34 L72 34 L69 56 L51 56 Z" fill="#18241d" stroke="#00ff88" stroke-width="1"/>
+            <!-- Arms overhead -->
+            <path d="M48 36 L42 15" stroke="#f5cfb4" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M72 36 L78 15" stroke="#f5cfb4" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Barbell overhead -->
+            <line x1="22" y1="14" x2="98" y2="14" stroke="#00ff88" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="20" y="5" width="6.5" height="18" rx="2" fill="#00ff88"/>
+            <rect x="93.5" y="5" width="6.5" height="18" rx="2" fill="#00ff88"/>
+            <!-- Head (fair skin + ginger hair) -->
+            <circle cx="60" cy="25" r="8" fill="#f5cfb4"/>
+            <path d="M52 24 Q54 15 61 16 Q69 17 68 24 Q63 20 59 20 Q55 20 52 24 Z" fill="#e86a17"/>
+          </svg>`
+        },
+        {
+          id: 'farmer_carry',
+          name: 'Farmer Carry',
+          subtitle: 'הליכת איכר',
+          type: 'carry',
+          svg: `<svg viewBox="0 0 120 96" xmlns="http://www.w3.org/2000/svg">
+            <rect width="120" height="96" fill="#070b08"/>
+            <line x1="12" y1="84" x2="108" y2="84" stroke="#1e2d23" stroke-width="2"/>
+            <!-- Motion lines -->
+            <line x1="14" y1="42" x2="26" y2="42" stroke="#00ff88" stroke-width="1.5" opacity="0.5" stroke-linecap="round"/>
+            <line x1="10" y1="52" x2="22" y2="52" stroke="#00ff88" stroke-width="1.5" opacity="0.35" stroke-linecap="round"/>
+            <!-- Legs walking stride -->
+            <path d="M57 52 L48 67 L44 82" stroke="#223127" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <path d="M63 52 L73 67 L79 82" stroke="#223127" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <ellipse cx="44" cy="83" rx="5.5" ry="2.5" fill="#00ff88"/>
+            <ellipse cx="79" cy="83" rx="5.5" ry="2.5" fill="#00ff88"/>
+            <!-- Torso -->
+            <path d="M49 30 L71 30 L68 54 L52 54 Z" fill="#18241d" stroke="#00ff88" stroke-width="1"/>
+            <!-- Arms holding heavy handles -->
+            <path d="M48 33 L42 60" stroke="#f5cfb4" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M72 33 L78 60" stroke="#f5cfb4" stroke-width="5.5" stroke-linecap="round"/>
+            <!-- Heavy dumbbells / farmer handles -->
+            <rect x="33" y="59" width="18" height="10" rx="3" fill="#00ff88"/>
+            <rect x="69" y="59" width="18" height="10" rx="3" fill="#00ff88"/>
+            <!-- Head (fair skin + ginger hair) -->
+            <circle cx="60" cy="20" r="8.5" fill="#f5cfb4"/>
+            <path d="M51 19 Q53 9 62 10 Q70 11 69 19 Q64 14 59 14 Q54 15 51 19 Z" fill="#e86a17"/>
+          </svg>`
+        }
+      ];
+
+      // State
+      let workouts = loadWorkouts();
+      let draft = loadDraft();
+      let expandedMap = { squat: true };
+
+      // DOM helpers
+      const $ = (id) => document.getElementById(id);
+
+      function todayISO() {
+        const d = new Date();
+        const off = d.getTimezoneOffset();
+        const local = new Date(d.getTime() - off * 60000);
+        return local.toISOString().slice(0, 10);
+      }
+
+      function formatDateHe(iso) {
+        if (!iso) return '';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove('show'), 2300);
+      }
+
+      function loadWorkouts() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveWorkouts() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(workouts));
+      }
+
+      function defaultDraft() {
+        const exObj = {};
+        EXERCISES.forEach((ex) => {
+          exObj[ex.id] = Array.from({ length: 3 }, () =>
+            ex.type === 'carry'
+              ? { weight: '', distance: '', time: '' }
+              : { weight: '', reps: '' }
+          );
+        });
+        return { date: todayISO(), exercises: exObj };
+      }
+
+      function loadDraft() {
+        try {
+          const raw = localStorage.getItem(DRAFT_KEY);
+          if (!raw) return defaultDraft();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !parsed.exercises) return defaultDraft();
+          EXERCISES.forEach((ex) => {
+            if (!Array.isArray(parsed.exercises[ex.id]) || parsed.exercises[ex.id].length === 0) {
+              parsed.exercises[ex.id] = [ex.type === 'carry' ? { weight: '', distance: '', time: '' } : { weight: '', reps: '' }];
+            }
+          });
+          return parsed;
+        } catch (e) {
+          return defaultDraft();
+        }
+      }
+
+      function saveDraft() {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      }
+
+      // Find the most recent saved workout containing data for exId
+      function getPreviousExerciseSets(exId) {
+        const sorted = [...workouts].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+        for (const w of sorted) {
+          const sets = w.exercises && w.exercises[exId];
+          if (Array.isArray(sets) && sets.some((s) => Number(s.weight) > 0 || Number(s.reps) > 0 || Number(s.distance) > 0)) {
+            return { date: w.date, sets };
+          }
+        }
+        return null;
+      }
+
+      function compareBadge(currVal, prevVal, unit) {
+        const c = currVal === '' || currVal === null || currVal === undefined ? NaN : Number(currVal);
+        const p = prevVal === '' || prevVal === null || prevVal === undefined ? NaN : Number(prevVal);
+        if (Number.isNaN(p) || p === 0 && Number.isNaN(c)) {
+          return `<span class="delta-none">—</span>`;
+        }
+        if (Number.isNaN(c)) {
+          return `<span class="delta-none">קודם: ${p}${unit}</span>`;
+        }
+        const diff = +(c - p).toFixed(2);
+        if (diff > 0) return `<span class="delta-up">↑ +${diff}${unit}</span>`;
+        if (diff < 0) return `<span class="delta-down">↓ ${diff}${unit}</span>`;
+        return `<span class="delta-same">→ ${p}${unit}</span>`;
+      }
+
+      function hasAnyData(exId) {
+        const sets = draft.exercises[exId] || [];
+        return sets.some((s) => s.weight !== '' || s.reps !== '' || s.distance !== '' || s.time !== '');
+      }
+
+      // Render Workout Cards
+      function renderWorkout() {
+        const container = $('exercisesContainer');
+        container.innerHTML = '';
+
+        EXERCISES.forEach((ex) => {
+          const isExpanded = !!expandedMap[ex.id];
+          const sets = draft.exercises[ex.id] || [];
+          const prev = getPreviousExerciseSets(ex.id);
+          const done = hasAnyData(ex.id);
+
+          const card = document.createElement('div');
+          card.className = `exercise-card${isExpanded ? ' expanded' : ''}`;
+          card.dataset.exId = ex.id;
+
+          let prevSummary = 'אין אימון קודם';
+          if (prev && prev.sets.length > 0) {
+            const p0 = prev.sets[0];
+            if (ex.type === 'carry') {
+              prevSummary = `קודם (${formatDateHe(prev.date)}): ${p0.weight || 0} ק״ג × ${p0.distance || 0} מ׳`;
+            } else {
+              prevSummary = `קודם (${formatDateHe(prev.date)}): ${p0.weight || 0} ק״ג × ${p0.reps || 0}`;
+            }
+          }
+
+          const headersHtml = ex.type === 'carry'
+            ? `<div class="set-headers carry"><span>סט</span><span>משקל (ק״ג)</span><span>מרחק (מ׳)</span><span>זמן (שנ׳)</span></div>`
+            : `<div class="set-headers"><span>סט</span><span>משקל (ק״ג)</span><span>חזרות</span></div>`;
+
+          const rowsHtml = sets.map((s, idx) => {
+            const prevSet = prev && prev.sets[idx] ? prev.sets[idx] : null;
+            const wBadge = prevSet ? compareBadge(s.weight, prevSet.weight, '') : `<span class="delta-none">חדש</span>`;
+            if (ex.type === 'carry') {
+              const dBadge = prevSet ? compareBadge(s.distance, prevSet.distance, '') : `<span class="delta-none">חדש</span>`;
+              const tBadge = prevSet && prevSet.time ? compareBadge(s.time, prevSet.time, 'ש') : `<span class="delta-none">אופצ׳</span>`;
+              return `
+                <div class="set-row carry" data-idx="${idx}">
+                  <div class="set-num">${idx + 1}</div>
+                  <div class="input-wrap">
+                    <div class="input-line"><input type="number" step="0.5" min="0" inputmode="decimal" placeholder="0" data-field="weight" value="${s.weight ?? ''}" /></div>
+                    <div class="delta-badge" data-delta="weight">${wBadge}</div>
+                  </div>
+                  <div class="input-wrap">
+                    <div class="input-line"><input type="number" step="1" min="0" inputmode="numeric" placeholder="0" data-field="distance" value="${s.distance ?? ''}" /></div>
+                    <div class="delta-badge" data-delta="distance">${dBadge}</div>
+                  </div>
+                  <div class="input-wrap">
+                    <div class="input-line"><input type="number" step="1" min="0" inputmode="numeric" placeholder="0" data-field="time" value="${s.time ?? ''}" /></div>
+                    <div class="delta-badge" data-delta="time">${tBadge}</div>
+                  </div>
+                </div>
+              `;
+            } else {
+              const rBadge = prevSet ? compareBadge(s.reps, prevSet.reps, '') : `<span class="delta-none">חדש</span>`;
+              return `
+                <div class="set-row" data-idx="${idx}">
+                  <div class="set-num">${idx + 1}</div>
+                  <div class="input-wrap">
+                    <div class="input-line"><input type="number" step="0.5" min="0" inputmode="decimal" placeholder="0" data-field="weight" value="${s.weight ?? ''}" /></div>
+                    <div class="delta-badge" data-delta="weight">${wBadge}</div>
+                  </div>
+                  <div class="input-wrap">
+                    <div class="input-line"><input type="number" step="1" min="0" inputmode="numeric" placeholder="0" data-field="reps" value="${s.reps ?? ''}" /></div>
+                    <div class="delta-badge" data-delta="reps">${rBadge}</div>
+                  </div>
+                </div>
+              `;
+            }
+          }).join('');
+
+          card.innerHTML = `
+            <div class="card-header">
+              <div class="svg-box">${ex.svg}</div>
+              <div class="card-info">
+                <div class="card-title-row">
+                  <span class="exercise-name">${ex.name}</span>
+                  <span class="status-pill ${done ? 'done' : ''}">${done ? 'הוזן' : `${sets.length} סטים`}</span>
+                </div>
+                <div class="exercise-sub">${ex.subtitle}</div>
+                <div class="prev-badge">${prevSummary}</div>
+              </div>
+              <div class="chevron">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="sets-controls">
+                <span>מספר סטים:</span>
+                <div class="stepper">
+                  <button type="button" data-action="dec">−</button>
+                  <strong>${sets.length}</strong>
+                  <button type="button" data-action="inc">+</button>
+                </div>
+              </div>
+              ${headersHtml}
+              <div class="sets-list">${rowsHtml}</div>
+            </div>
+          `;
+
+          // Toggle expand
+          card.querySelector('.card-header').addEventListener('click', () => {
+            expandedMap[ex.id] = !expandedMap[ex.id];
+            card.classList.toggle('expanded', expandedMap[ex.id]);
+          });
+
+          // Stepper buttons
+          card.querySelector('[data-action="inc"]').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (draft.exercises[ex.id].length >= 12) return;
+            draft.exercises[ex.id].push(ex.type === 'carry' ? { weight: '', distance: '', time: '' } : { weight: '', reps: '' });
+            saveDraft();
+            renderWorkout();
+          });
+
+          card.querySelector('[data-action="dec"]').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (draft.exercises[ex.id].length <= 1) return;
+            draft.exercises[ex.id].pop();
+            saveDraft();
+            renderWorkout();
+          });
+
+          // Input listeners (live delta update without losing focus)
+          card.querySelectorAll('input').forEach((input) => {
+            input.addEventListener('input', (e) => {
+              const row = e.target.closest('.set-row');
+              const idx = Number(row.dataset.idx);
+              const field = e.target.dataset.field;
+              draft.exercises[ex.id][idx][field] = e.target.value;
+              saveDraft();
+
+              const prevSet = prev && prev.sets[idx] ? prev.sets[idx] : null;
+              const deltaEl = row.querySelector(`[data-delta="${field}"]`);
+              if (deltaEl) {
+                if (prevSet) {
+                  deltaEl.innerHTML = compareBadge(e.target.value, prevSet[field], field === 'time' ? 'ש' : '');
+                } else {
+                  deltaEl.innerHTML = `<span class="delta-none">חדש</span>`;
+                }
+              }
+
+              const pill = card.querySelector('.status-pill');
+              const isDone = hasAnyData(ex.id);
+              pill.classList.toggle('done', isDone);
+              pill.textContent = isDone ? 'הוזן' : `${draft.exercises[ex.id].length} סטים`;
+            });
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      // Save Workout
+      function handleSaveWorkout() {
+        const cleanedExercises = {};
+        let filledSets = 0;
+
+        EXERCISES.forEach((ex) => {
+          const sets = (draft.exercises[ex.id] || [])
+            .filter((s) => s.weight !== '' || s.reps !== '' || s.distance !== '' || s.time !== '')
+            .map((s) => {
+              filledSets++;
+              if (ex.type === 'carry') {
+                return {
+                  weight: s.weight === '' ? 0 : Number(s.weight),
+                  distance: s.distance === '' ? 0 : Number(s.distance),
+                  time: s.time === '' ? 0 : Number(s.time)
+                };
+              }
+              return {
+                weight: s.weight === '' ? 0 : Number(s.weight),
+                reps: s.reps === '' ? 0 : Number(s.reps)
+              };
+            });
+          if (sets.length > 0) cleanedExercises[ex.id] = sets;
+        });
+
+        if (filledSets === 0) {
+          showToast('הזן לפחות סט אחד לפני השמירה');
+          return;
+        }
+
+        const entry = {
+          id: 'w_' + Date.now(),
+          date: $('workoutDate').value || todayISO(),
+          createdAt: Date.now(),
+          exercises: cleanedExercises
+        };
+
+        workouts.push(entry);
+        saveWorkouts();
+        draft = defaultDraft();
+        draft.date = todayISO();
+        $('workoutDate').value = draft.date;
+        saveDraft();
+        renderWorkout();
+        renderProgress();
+        showToast('האימון נשמר בהצלחה! 💪');
+      }
+
+      // Copy from last workout
+      function handleCopyLast() {
+        let copiedCount = 0;
+        EXERCISES.forEach((ex) => {
+          const prev = getPreviousExerciseSets(ex.id);
+          if (prev && prev.sets.length > 0) {
+            draft.exercises[ex.id] = prev.sets.map((s) =>
+              ex.type === 'carry'
+                ? { weight: String(s.weight ?? ''), distance: String(s.distance ?? ''), time: s.time ? String(s.time) : '' }
+                : { weight: String(s.weight ?? ''), reps: String(s.reps ?? '') }
+            );
+            copiedCount++;
+          }
+        });
+        if (copiedCount === 0) {
+          showToast('אין עדיין אימון קודם לשחזור');
+          return;
+        }
+        saveDraft();
+        renderWorkout();
+        showToast(`שוחזרו נתונים עבור ${copiedCount} תרגילים`);
+      }
+
+      // Progress Calculations & Rendering
+      function renderProgress() {
+        const totalWorkouts = workouts.length;
+        let totalSets = 0;
+        let totalVolume = 0;
+
+        workouts.forEach((w) => {
+          Object.entries(w.exercises || {}).forEach(([exId, sets]) => {
+            totalSets += sets.length;
+            const exDef = EXERCISES.find((e) => e.id === exId);
+            sets.forEach((s) => {
+              if (exDef && exDef.type === 'carry') {
+                totalVolume += (Number(s.weight) || 0) * (Number(s.distance) || 0);
+              } else {
+                totalVolume += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+              }
+            });
+          });
+        });
+
+        $('statWorkouts').textContent = totalWorkouts;
+        $('statSets').textContent = totalSets;
+        $('statVolume').textContent = Math.round(totalVolume).toLocaleString('he-IL');
+
+        // Calculate overall trend between last two sessions
+        const sorted = [...workouts].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+        let improved = 0, declined = 0;
+        if (sorted.length >= 2) {
+          const latest = sorted[0];
+          const prev = sorted[1];
+          EXERCISES.forEach((ex) => {
+            const lSets = latest.exercises[ex.id];
+            const pSets = prev.exercises[ex.id];
+            if (lSets && pSets && lSets.length && pSets.length) {
+              const lMax = Math.max(...lSets.map((s) => Number(s.weight) || 0));
+              const pMax = Math.max(...pSets.map((s) => Number(s.weight) || 0));
+              if (lMax > pMax) improved++;
+              else if (lMax < pMax) declined++;
+            }
+          });
+          if (improved > declined) $('statTrend').innerHTML = `<span style="color:var(--up)">↑ ${improved}</span>`;
+          else if (declined > improved) $('statTrend').innerHTML = `<span style="color:var(--down)">↓ ${declined}</span>`;
+          else $('statTrend').innerHTML = `<span style="color:var(--same)">→ יציב</span>`;
+        } else {
+          $('statTrend').textContent = '—';
+        }
+
+        // PR Grid
+        const prGrid = $('prGrid');
+        prGrid.innerHTML = '';
+        EXERCISES.forEach((ex) => {
+          let bestW = 0, bestSecondary = 0, bestDate = '';
+          workouts.forEach((w) => {
+            const sets = w.exercises && w.exercises[ex.id];
+            if (!sets) return;
+            sets.forEach((s) => {
+              const wVal = Number(s.weight) || 0;
+              const secVal = ex.type === 'carry' ? (Number(s.distance) || 0) : (Number(s.reps) || 0);
+              if (wVal > bestW || (wVal === bestW && secVal > bestSecondary)) {
+                bestW = wVal;
+                bestSecondary = secVal;
+                bestDate = w.date;
+              }
+            });
+          });
+          const item = document.createElement('div');
+          item.className = 'pr-item';
+          item.innerHTML = `
+            <div class="pr-name">${ex.name}</div>
+            <div class="pr-val">${bestW > 0 ? `${bestW} ק״ג` : '—'}</div>
+            <div class="pr-sub">${bestW > 0 ? `${ex.type === 'carry' ? `${bestSecondary} מ׳` : `${bestSecondary} חז׳`} • ${formatDateHe(bestDate)}` : 'אין נתונים עדיין'}</div>
+          `;
+          prGrid.appendChild(item);
+        });
+
+        // Comparison Summary
+        const compDiv = $('comparisonSummary');
+        if (sorted.length < 2) {
+          compDiv.innerHTML = `<p class="info-note">דרושים לפחות 2 אימונים שמורים כדי להציג השוואה.</p>`;
+        } else {
+          const rows = [];
+          EXERCISES.forEach((ex) => {
+            const l = sorted[0].exercises[ex.id];
+            const p = sorted[1].exercises[ex.id];
+            if (!l || !p) return;
+            const lMaxW = Math.max(...l.map((s) => Number(s.weight) || 0));
+            const pMaxW = Math.max(...p.map((s) => Number(s.weight) || 0));
+            rows.push(`
+              <div class="history-ex">
+                <strong>${ex.name}</strong>
+                <span>${pMaxW} → <strong>${lMaxW} ק״ג</strong> ${compareBadge(lMaxW, pMaxW, '')}</span>
+              </div>
+            `);
+          });
+          compDiv.innerHTML = rows.length ? rows.join('') : `<p class="info-note">אין תרגילים משותפים בין שני האימונים האחרונים.</p>`;
+        }
+
+        // History List
+        const histDiv = $('historyList');
+        if (sorted.length === 0) {
+          histDiv.innerHTML = `<p class="info-note">עדיין לא נשמרו אימונים. שמור את האימון הראשון שלך במסך האימון!</p>`;
+        } else {
+          histDiv.innerHTML = sorted.map((w) => {
+            const exLines = Object.entries(w.exercises || {}).map(([exId, sets]) => {
+              const exDef = EXERCISES.find((e) => e.id === exId);
+              const name = exDef ? exDef.name : exId;
+              const txt = sets.map((s) =>
+                exDef && exDef.type === 'carry'
+                  ? `${s.weight}ק״ג×${s.distance}מ׳${s.time ? `(${s.time}ש)` : ''}`
+                  : `${s.weight}ק״ג×${s.reps}`
+              ).join(' | ');
+              return `<div class="history-ex"><strong>${name}</strong><span style="color:var(--text-muted)">${txt}</span></div>`;
+            }).join('');
+            return `
+              <div class="history-item">
+                <div class="history-head">
+                  <span class="history-date">${formatDateHe(w.date)}</span>
+                  <button class="btn btn-danger btn-sm" data-del-id="${w.id}">מחק</button>
+                </div>
+                ${exLines}
+              </div>
+            `;
+          }).join('');
+
+          histDiv.querySelectorAll('[data-del-id]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const id = btn.dataset.delId;
+              workouts = workouts.filter((w) => w.id !== id);
+              saveWorkouts();
+              renderWorkout();
+              renderProgress();
+              showToast('האימון נמחק');
+            });
+          });
+        }
+
+        renderChart();
+      }
+
+      // Simple SVG Line Chart
+      function renderChart() {
+        const exId = $('progressExerciseSelect').value || 'squat';
+        const exDef = EXERCISES.find((e) => e.id === exId);
+        const box = $('chartContainer');
+        const points = [];
+
+        const asc = [...workouts].sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
+        asc.forEach((w) => {
+          const sets = w.exercises && w.exercises[exId];
+          if (sets && sets.length > 0) {
+            const maxW = Math.max(...sets.map((s) => Number(s.weight) || 0));
+            points.push({ date: formatDateHe(w.date), val: maxW });
+          }
+        });
+
+        $('chartMetricLabel').textContent = exDef ? `${exDef.name} — משקל שיא (ק״ג)` : 'משקל שיא';
+
+        if (points.length === 0) {
+          box.innerHTML = `<span class="info-note">אין מספיק נתונים עבור ${exDef ? exDef.name : exId}</span>`;
+          return;
+        }
+
+        const W = 320, H = 160, pad = 28;
+        const maxVal = Math.max(...points.map((p) => p.val), 10);
+        const minVal = Math.min(...points.map((p) => p.val), 0);
+        const range = Math.max(maxVal - minVal, 5);
+
+        const coords = points.map((p, i) => {
+          const x = points.length === 1 ? W / 2 : pad + (i / (points.length - 1)) * (W - pad * 2);
+          const y = H - pad - ((p.val - minVal) / range) * (H - pad * 2);
+          return { x, y, ...p };
+        });
+
+        const pathD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+        const dots = coords.map((c) => `
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="#00ff88" stroke="#050706" stroke-width="2" />
+          <text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#f0f7f3">${c.val}</text>
+          <text x="${c.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="9" fill="#8aa395">${c.date.slice(0, 5)}</text>
+        `).join('');
+
+        box.innerHTML = `
+          <svg viewBox="0 0 ${W} ${H}" width="100%" height="100%">
+            <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#1e2d23" stroke-width="1"/>
+            <line x1="${pad}" y1="${pad}" x2="${W - pad}" y2="${pad}" stroke="#1e2d23" stroke-width="1" stroke-dasharray="3 3"/>
+            <path d="${pathD}" fill="none" stroke="#00ff88" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            ${dots}
+          </svg>
+        `;
+      }
+
+      // Navigation
+      function initNav() {
+        document.querySelectorAll('.nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+            document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+            btn.classList.add('active');
+            const target = btn.dataset.target;
+            $(target).classList.add('active');
+            if (target === 'view-progress') renderProgress();
+          });
+        });
+      }
+
+      // Backup Export / Import
+      function initBackup() {
+        $('btnExportJson').addEventListener('click', () => {
+          const payload = {
+            app: 'REP TRACKER 2.0',
+            exportedAt: new Date().toISOString(),
+            workouts
+          };
+          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `rep-tracker-backup-${todayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('קובץ גיבוי JSON ירד למכשיר');
+        });
+
+        $('btnImportJsonTrigger').addEventListener('click', () => {
+          $('importFileInput').click();
+        });
+
+        $('importFileInput').addEventListener('change', (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            try {
+              const data = JSON.parse(ev.target.result);
+              const imported = Array.isArray(data) ? data : data.workouts;
+              if (!Array.isArray(imported)) throw new Error('Invalid format');
+              workouts = imported;
+              saveWorkouts();
+              renderWorkout();
+              renderProgress();
+              showToast(`יובאו ${workouts.length} אימונים בהצלחה!`);
+            } catch (err) {
+              showToast('שגיאה בקובץ ה-JSON');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        $('btnClearData').addEventListener('click', () => {
+          if (confirm('בטוח שברצונך למחוק את כל היסטוריית האימונים? פעולה זו אינה הפיכה.')) {
+            workouts = [];
+            saveWorkouts();
+            draft = defaultDraft();
+            saveDraft();
+            renderWorkout();
+            renderProgress();
+            showToast('כל הנתונים נמחקו');
+          }
+        });
+      }
+
+      // Initialize app
+      function init() {
+        $('todayLabel').textContent = formatDateHe(todayISO());
+        $('workoutDate').value = draft.date || todayISO();
+        $('workoutDate').addEventListener('change', (e) => {
+          draft.date = e.target.value;
+          saveDraft();
+        });
+
+        const sel = $('progressExerciseSelect');
+        EXERCISES.forEach((ex) => {
+          const opt = document.createElement('option');
+          opt.value = ex.id;
+          opt.textContent = `${ex.name} (${ex.subtitle})`;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener('change', renderChart);
+
+        $('btnExpandAll').addEventListener('click', () => {
+          EXERCISES.forEach((ex) => (expandedMap[ex.id] = true));
+          renderWorkout();
+        });
+        $('btnCollapseAll').addEventListener('click', () => {
+          EXERCISES.forEach((ex) => (expandedMap[ex.id] = false));
+          renderWorkout();
+        });
+        $('btnCopyLast').addEventListener('click', handleCopyLast);
+        $('btnSaveWorkout').addEventListener('click', handleSaveWorkout);
+
+        initNav();
+        initBackup();
+        renderWorkout();
+        renderProgress();
+
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>

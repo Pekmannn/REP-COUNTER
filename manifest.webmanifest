@@ -1,0 +1,27 @@
+{
+  "name": "REP TRACKER 2.0",
+  "short_name": "REP TRACKER",
+  "description": "אפליקציית מעקב אימוני כוח מקצועית עם השוואה אוטומטית וגיבוי מקומי",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#050706",
+  "theme_color": "#050706",
+  "lang": "he",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23050706'/%3E%3Crect x='6' y='6' width='180' height='180' rx='36' fill='none' stroke='%2300ff88' stroke-width='4' opacity='0.6'/%3E%3Cpath d='M36 96h120' stroke='%2300ff88' stroke-width='10' stroke-linecap='round'/%3E%3Crect x='46' y='62' width='16' height='68' rx='6' fill='%2300ff88'/%3E%3Crect x='130' y='62' width='16' height='68' rx='6' fill='%2300ff88'/%3E%3Crect x='28' y='74' width='12' height='44' rx='4' fill='%23e8f5ee'/%3E%3Crect x='152' y='74' width='12' height='44' rx='4' fill='%23e8f5ee'/%3E%3Ctext x='96' y='158' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='24' fill='%2300ff88'%3EREP%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%23050706'/%3E%3Crect x='16' y='16' width='480' height='480' rx='90' fill='none' stroke='%2300ff88' stroke-width='10' opacity='0.6'/%3E%3Cpath d='M96 240h320' stroke='%2300ff88' stroke-width='26' stroke-linecap='round'/%3E%3Crect x='122' y='148' width='42' height='184' rx='14' fill='%2300ff88'/%3E%3Crect x='348' y='148' width='42' height='184' rx='14' fill='%2300ff88'/%3E%3Crect x='74' y='182' width='32' height='116' rx='10' fill='%23e8f5ee'/%3E%3Crect x='406' y='182' width='32' height='116' rx='10' fill='%23e8f5ee'/%3E%3Ctext x='256' y='418' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='64' fill='%2300ff88'%3EREP 2.0%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
